@@ -1,0 +1,29 @@
+# Secrets — NEVER commit
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Node (docx generator tooling)
+node_modules/
+
+# Generated PDFs (HTML examples ARE committed as deliverables)
+out/*.pdf
+
+# Editor / OS / tooling
+.DS_Store
+.claude/
+
+# Company-provided case-study prompt (not committed to the public repo)
+HOA Simplified Software Case Study.pdf
+
+# Duplicate raw CSVs at repo root (canonical copies live in dataset/)
+/board_members.csv
+/hoas_export.csv
+/vendors_intake.csv

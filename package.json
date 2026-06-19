@@ -1,0 +1,12 @@
+{
+  "name": "hoa-datahub",
+  "version": "1.0.0",
+  "description": "Tooling to generate the HOA one-pager rationale document (docx).",
+  "private": true,
+  "scripts": {
+    "build:rationale": "node docs/build_rationale.js"
+  },
+  "dependencies": {
+    "docx": "^9.7.1"
+  }
+}
