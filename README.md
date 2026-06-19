@@ -3,7 +3,8 @@
 Consolidates three messy CSV exports into a clean, normalized **Supabase
 (Postgres)** "DataHub" and generates an AI-assisted **one-page profile** for any
 association, read live from the database. The one-pager runs as a CLI and as a
-**Gradio web app deployed to Hugging Face Spaces**.
+**FastAPI web app (deployed to Hugging Face Spaces)** with a custom UI and a
+three-way design theme switcher (Classic Fintech / Minimalist / Corporate).
 
 Built for the Summit Ridge Community Management case study (Tasks 1–3).
 
@@ -21,9 +22,14 @@ etl/
   load.py                      clean + idempotent load into Supabase  (Task 2)
 generator/
   query.py                     live read of one association from Supabase
-  llm.py                       deterministic findings + Claude summary  (Task 3)
-  template.html                Jinja2 one-pager
-  generate.py                  CLI entry point
+  llm.py                       deterministic findings + LLM summary  (Task 3)
+  template.html                Jinja2 one-pager (CLI output)
+  generate.py                  CLI entry point + build_context()
+web/
+  main.py                      FastAPI app (reuses generator.build_context)
+  templates/index.html         themed shell (header, theme switcher, controls)
+  templates/onepager.html      server-rendered one-pager fragment
+Dockerfile                     HF Spaces (Docker SDK) image for the web app
 out/                           generated one-pagers (HTML / PDF)
 docs/rationale.docx            schema + cleaning rationale (Task 1/2 writeup)
 ```
@@ -53,10 +59,13 @@ python -m etl.load                 # add --dry-run to preview without writing
 python -m generator.generate SR-04 --pdf
 python -m generator.generate --list      # see available codes
 
-# 4. (optional) Run the web app locally, or deploy it
-python app.py                            # local Gradio server
-python -m deploy.deploy_hf hoa-simplified  # deploy to a private HF Space
+# 4. Run the web app locally, or deploy it
+uvicorn web.main:app --reload --port 7860   # FastAPI app at http://localhost:7860
+python app.py                                # legacy Gradio app (optional)
+python -m deploy.deploy_hf hoa-simplified --public  # deploy to HF Spaces (Docker)
 ```
+
+The web app supports deep links: `…/?code=SR-04` renders that profile directly.
 
 Outputs land in `out/` as `<HOA_CODE>.html` (and `.pdf` with `--pdf`; PDF needs
 the Pango system library, e.g. `brew install pango`).

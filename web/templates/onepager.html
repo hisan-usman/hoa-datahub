@@ -1,0 +1,89 @@
+<div class="op-card">
+
+  <div class="op-head">
+    <div>
+      <h2 class="op-title">{{ identity.name }} <span class="code-badge">{{ identity.code }}</span></h2>
+      <div class="op-sub">{{ identity.location }} · {{ identity.units }} units</div>
+    </div>
+    <div class="op-gen">Generated on<b>{{ generated_on }}</b></div>
+  </div>
+
+  <div class="op-grid">
+    <div>
+      <p class="sec-label">Executive Summary <span class="ai-badge">AI Generated</span></p>
+      <div class="summary">{{ summary }}</div>
+    </div>
+    <div class="areas">
+      <p class="sec-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.7 18-9-15.5a1.7 1.7 0 0 0-3 0L.7 18A1.7 1.7 0 0 0 2.2 20.6h17.6A1.7 1.7 0 0 0 21.7 18Z"/><path d="M12 9v4M12 17h.01"/></svg>
+        Areas to Watch
+      </p>
+      {% if watch_items %}
+      <ul>
+        {% for item in watch_items %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="clean">No issues flagged — profile looks complete.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="op-section">
+    <p class="sec-label">Financial Snapshot</p>
+    <div class="stat-row">
+      <div class="stat"><div class="k">Monthly Dues</div><div class="v">{{ financial.dues }}</div></div>
+      <div class="stat"><div class="k">Fiscal Year End</div><div class="v">{{ financial.fye }}</div></div>
+      <div class="stat"><div class="k">Reserve Balance</div><div class="v">{{ financial.reserve }}</div></div>
+      <div class="stat"><div class="k">Reserve / Unit</div><div class="v">{{ financial.reserve_per_unit }}</div></div>
+      <div class="stat"><div class="k">Reserve Study</div><div class="v small">{{ study_short }}</div></div>
+    </div>
+  </div>
+
+  <div class="op-section">
+    <p class="sec-label">Governance — Board Roster</p>
+    {% if roster %}
+    <table class="op-tbl">
+      <thead><tr><th>Role</th><th>Name</th><th>Email</th><th>Term</th></tr></thead>
+      <tbody>
+        {% for m in roster %}
+        <tr>
+          <td class="role">{{ m.role }}</td>
+          <td>{{ m.full_name }}</td>
+          <td class="{{ 'muted-cell' if m.email == 'no email on file' else '' }}">{{ m.email }}</td>
+          <td>{{ m.term }}
+            {% if m.expired %}<span class="pill expired">expired</span>{% else %}<span class="pill current">current</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted-cell">No board members on file.</p>
+    {% endif %}
+  </div>
+
+  <div class="op-section">
+    <p class="sec-label">Vendors ({{ vendor_total }})</p>
+    {% if vendor_list %}
+    <div class="chips">
+      {% for trade, n in trade_counts %}<span class="chip">{{ trade }} <b>{{ n }}</b></span>{% endfor %}
+    </div>
+    <table class="op-tbl">
+      <thead><tr><th>Trade</th><th>Vendor</th><th>Phone</th><th>COI</th></tr></thead>
+      <tbody>
+        {% for v in vendor_list %}
+        <tr>
+          <td>{{ v.trade or '—' }}</td>
+          <td>{{ v.vendor_name }}</td>
+          <td class="muted-cell">{{ v.phone or '—' }}</td>
+          <td>{% if v.coi_on_file %}<span class="coi-yes">Yes</span>{% else %}<span class="coi-no">No / unknown</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted-cell">No vendors linked to this association.</p>
+    {% endif %}
+  </div>
+
+</div>

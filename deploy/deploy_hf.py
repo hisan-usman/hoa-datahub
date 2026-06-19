@@ -1,9 +1,10 @@
-"""Deploy the Gradio one-pager app to a (private) Hugging Face Space.
+"""Deploy the FastAPI one-pager web app to a Hugging Face Space (Docker SDK).
 
 Reads HF_TOKEN, SUPABASE_DB_URL, LLM_MODEL from the environment / .env.
-Creates the Space if needed, uploads the app code, and sets the Space secrets.
+Recreates the Space as a Docker SDK app (so it can run FastAPI/uvicorn),
+uploads the code, and sets the Space secrets.
 
-Usage:  python -m deploy.deploy_hf [space_name] [--public]
+Usage:  python -m deploy.deploy_hf [space_name] [--public] [--no-recreate]
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from huggingface_hub import HfApi
+from huggingface_hub.utils import RepositoryNotFoundError
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -30,20 +32,30 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     space_name = args[0] if args else "hoa-simplified"
     private = "--public" not in sys.argv
+    recreate = "--no-recreate" not in sys.argv
 
     api = HfApi(token=token)
     user = api.whoami()["name"]
     repo_id = f"{user}/{space_name}"
-    print(f"Deploying to Space: {repo_id} (private={private})")
+    print(f"Deploying FastAPI/Docker Space: {repo_id} (private={private})")
 
-    api.create_repo(repo_id=repo_id, repo_type="space", space_sdk="gradio",
+    # SDK change (gradio -> docker) is cleanest via recreate.
+    if recreate:
+        try:
+            api.delete_repo(repo_id=repo_id, repo_type="space")
+            print("  deleted existing Space")
+        except RepositoryNotFoundError:
+            pass
+    api.create_repo(repo_id=repo_id, repo_type="space", space_sdk="docker",
                     private=private, exist_ok=True)
 
-    # ---- upload code ----
     uploads = {
-        "app.py": ROOT / "app.py",
-        "requirements.txt": ROOT / "deploy" / "space_requirements.txt",
+        "Dockerfile": ROOT / "Dockerfile",
         "README.md": ROOT / "deploy" / "space_README.md",
+        "web/__init__.py": ROOT / "web" / "__init__.py",
+        "web/main.py": ROOT / "web" / "main.py",
+        "web/templates/index.html": ROOT / "web" / "templates" / "index.html",
+        "web/templates/onepager.html": ROOT / "web" / "templates" / "onepager.html",
         "generator/__init__.py": ROOT / "generator" / "__init__.py",
         "generator/query.py": ROOT / "generator" / "query.py",
         "generator/llm.py": ROOT / "generator" / "llm.py",
@@ -55,7 +67,6 @@ def main():
                         repo_id=repo_id, repo_type="space")
         print(f"  uploaded {path_in_repo}")
 
-    # ---- secrets ----
     api.add_space_secret(repo_id=repo_id, key="SUPABASE_DB_URL", value=db_url)
     api.add_space_secret(repo_id=repo_id, key="HF_TOKEN", value=token)
     api.add_space_secret(repo_id=repo_id, key="LLM_MODEL", value=model)
