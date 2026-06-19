@@ -39,7 +39,7 @@ def main():
     repo_id = f"{user}/{space_name}"
     print(f"Deploying FastAPI/Docker Space: {repo_id} (private={private})")
 
-    # SDK change (gradio -> docker) is cleanest via recreate.
+    # Switching a Space's SDK is cleanest via recreate.
     if recreate:
         try:
             api.delete_repo(repo_id=repo_id, repo_type="space")

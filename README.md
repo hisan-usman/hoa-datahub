@@ -39,12 +39,13 @@ docs/rationale.docx            schema + cleaning rationale (Task 1/2 writeup)
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # then fill in Supabase + Anthropic values
+cp .env.example .env        # then fill in Supabase + Hugging Face values
 ```
 
-`.env` keys (see `.env.example`): `SUPABASE_DB_URL` (direct Postgres URI) is
-required for the ETL and generator; `HF_TOKEN` is optional (the summary falls
-back to deterministic prose without it) and also used to deploy the web app.
+`.env` keys (see `.env.example`): `SUPABASE_DB_URL` (use the IPv4 pooler URI, not
+the IPv6-only direct host) is required for the ETL and generator; `HF_TOKEN` is
+optional (the summary falls back to deterministic prose without it) and is also
+used to deploy the web app.
 
 ## Run
 
@@ -61,7 +62,6 @@ python -m generator.generate --list      # see available codes
 
 # 4. Run the web app locally, or deploy it
 uvicorn web.main:app --reload --port 7860   # FastAPI app at http://localhost:7860
-python app.py                                # legacy Gradio app (optional)
 python -m deploy.deploy_hf hoa-simplified --public  # deploy to HF Spaces (Docker)
 ```
 
@@ -81,9 +81,9 @@ the Pango system library, e.g. `brew install pango`).
 - **Vendor dedup:** union-find over normalized email + phone digits + suffix-
   stripped name; merges variants (e.g. "Bright Path Landscaping" ×3) while
   unioning the HOAs each row served.
-- **One-pager:** deterministic "areas to watch" always compute; Claude only
-  writes the prose, constrained to the facts we pass it. Missing data renders as
-  clear "not on file" text, never blanks.
+- **One-pager:** deterministic "areas to watch" always compute; the LLM
+  (Llama-3.3-70B) only writes the prose, constrained to the facts we pass it.
+  Missing data renders as clear "not on file" text, never blanks.
 
 See `docs/rationale.docx` for the full schema and cleaning rationale, including
 where and how AI tools were used.

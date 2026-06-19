@@ -1,8 +1,0 @@
-# Requirements for the Hugging Face Space.
-# NOTE: gradio + huggingface_hub are intentionally NOT pinned here — the Space
-# provides its own gradio (and a compatible huggingface_hub) for its Python
-# runtime. We only declare the extra libraries our app needs. No WeasyPrint:
-# the web app renders HTML; PDF export is a CLI-only feature.
-psycopg[binary]>=3.1
-Jinja2>=3.1
-python-dotenv>=1.0

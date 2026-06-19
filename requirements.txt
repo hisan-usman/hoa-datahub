@@ -9,10 +9,9 @@ weasyprint>=60
 # LLM (open-source via Hugging Face Inference)
 huggingface_hub>=0.27
 
-# Web app (FastAPI frontend; gradio kept for the legacy app.py)
+# Web app (FastAPI frontend)
 fastapi>=0.110
 uvicorn[standard]>=0.27
-gradio>=4.44
 
 # Env
 python-dotenv>=1.0
